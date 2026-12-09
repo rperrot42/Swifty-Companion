@@ -6,7 +6,11 @@ abstract final class ApiConfig {
 abstract final class ApiPaths {
   static const String api42Path = "api.intra.42.fr";
   static const String createTokenPath = "/oauth/token";
-  static const String getInfoUser = "v2/users";
+  static const String users = "v2/users/";
+}
+
+abstract final class regexApi {
+  static const String loginRegex = r'^[a-z0-9_-]+$';
 }
 
 enum HttpMethod { post, get, put, delete }

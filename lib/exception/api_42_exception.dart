@@ -16,6 +16,17 @@ final class UserNotFoundException extends Api42Exception {
   String toString() => 'UserNotFoundException: user "$login" does not exist';
 }
 
+/// Le login saisi n'a pas la forme d'un login 42 (vide, ou avec des caractères
+/// non autorisés). Lancée avant toute requête : l'API n'est pas appelée.
+final class InvalidLoginException extends Api42Exception {
+  final String login;
+
+  const InvalidLoginException(this.login);
+
+  @override
+  String toString() => 'InvalidLoginException: "$login" is not a valid login';
+}
+
 /// La ressource demandée n'existe pas (HTTP 404).
 ///
 /// Lancée par `ApiClient`, qui ne sait pas ce que représente [path].

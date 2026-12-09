@@ -1,42 +1,68 @@
 import 'package:flutter/material.dart';
+import 'package:swifty_companion/api/api_42_service.dart';
 import 'package:swifty_companion/exception/api_42_exception.dart';
-import 'package:swifty_companion/auth/token_manager.dart';
+import 'package:swifty_companion/pages/api_42_exception_message.dart';
+import 'package:swifty_companion/pages/profile_page.dart';
+import 'package:swifty_companion/widget/profile_avatar.dart';
+
+import '../models/user_dto.dart';
 
 class SearchPage extends StatefulWidget {
-  final TokenManager tokenManager;
-  const SearchPage({super.key, required this.tokenManager});
+  final Api42Service api42service;
+  const SearchPage({super.key, required this.api42service});
 
   @override
   State<SearchPage> createState() => _SearchPageState();
 }
 
 class _SearchPageState extends State<SearchPage> {
-  late final TextEditingController _controller;
-  String _login = "";
+  final _controller = TextEditingController();
+  bool _isLoading = false;
+  String? _errorMessage;
+  UserDto? _user;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController();
-  } // le crée
-
-  //qua
   @override
   void dispose() {
     _controller.dispose();
-    super.dispose(); // EN DERNIER
+    super.dispose();
   }
 
-  void pressed() async {
-    setState(() {
-      _login = _controller.value.text;
-    });
-    try {
-      await widget.tokenManager.getValidToken();
-    } on Api42Exception catch (e) {
-      print(e);
+  Future<void> _search() async {
+    final login = _controller.text.trim();
+    if (login.isEmpty) {
+      setState(() {
+        _errorMessage = "The login can't be empty.";
+        _user = null;
+      });
+      return;
     }
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+      _user = null;
+    });
+
+    String? errorMessage;
+    UserDto? user;
+    try {
+      user = await widget.api42service.fetchUser(login);
+    } on Api42Exception catch (e) {
+      errorMessage = e.userMessage;
+    } catch (e, stackTrace) {
+      debugPrint('Unexpected error: $e\n$stackTrace');
+      errorMessage = 'Something went wrong. Please try again.';
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+      _user = user;
+      _errorMessage = errorMessage;
+    });
   }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +82,30 @@ class _SearchPageState extends State<SearchPage> {
                   border: OutlineInputBorder(),
                 ),
               ),
-              ElevatedButton(onPressed: pressed, child: Text("Rechercher")),
-              if (_login.isNotEmpty) Text("Utilisateur recherché $_login"),
+              ElevatedButton(
+                onPressed: _isLoading ? null : _search,
+                child: Text("Rechercher"),
+              ),
+              if (_isLoading)
+                Text("chargement ...")
+              else if (_user case final user?)
+                Card(child:
+                  ListTile(
+                    leading:  ProfileAvatar(api42service: widget.api42service, url: user.image?.versions?.medium,),
+                    title: Text(user.login),
+                    subtitle: Text(user.displayname ?? ''),
+                    trailing: (Icon(Icons.chevron_right)),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ProfilePage(api42service: widget.api42service, user: user,
+                        ),
+                      ),
+                    )
+                  ),
+                )
+              else if (_errorMessage case final errorMessage?)
+                Text(errorMessage),
             ],
           ),
         ),

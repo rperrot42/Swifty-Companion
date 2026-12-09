@@ -7,6 +7,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:swifty_companion/api/api_42_service.dart';
 import 'package:swifty_companion/api/api_client.dart';
 import 'package:swifty_companion/auth/token_manager.dart';
 
@@ -17,7 +18,8 @@ void main() {
     // Build our app and trigger a frame.
     final ApiClient apiClient = ApiClient();
     final TokenManager tokenManager = TokenManager(apiClient);
-    await tester.pumpWidget(MyApp(tokenManager: tokenManager));
+    final Api42Service api42service = Api42Service(apiClient, tokenManager);
+    await tester.pumpWidget(MyApp(api42service: api42service));
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);

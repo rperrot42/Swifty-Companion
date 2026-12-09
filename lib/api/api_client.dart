@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -28,7 +29,28 @@ class ApiClient() {
         HttpMethod.delete => http.delete(uri, headers: headers, body: body),
       };
 
-      http.Response response = await request.timeout(ApiConfig.timeout);
+      final response = await _send(request, path);
+      return json.decode(response.body);
+    } on FormatException {
+      throw const InvalidResponseException.notJson();
+    }
+  }
+
+  /// Télécharge un fichier brut (une image...) depuis une URL complète,
+  /// et renvoie ses octets tels quels (pas de décodage JSON).
+  Future<Uint8List> download(Uri url, {Map<String, String>? headers}) async {
+    final response = await _send(http.get(url, headers: headers), url.path);
+    return response.bodyBytes;
+  }
+
+  /// Attend la réponse, vérifie son code HTTP, et traduit les erreurs
+  /// réseau en [Api42Exception]. Commun à [request] et [download].
+  Future<http.Response> _send(
+    Future<http.Response> request,
+    String path,
+  ) async {
+    try {
+      final response = await request.timeout(ApiConfig.timeout);
       if (response.statusCode == HttpStatus.unauthorized) {
         throw const AuthenticationException();
       }
@@ -43,15 +65,13 @@ class ApiClient() {
           response.statusCode >= HttpStatus.multipleChoices) {
         throw ServerException(response.statusCode);
       }
-      return json.decode(response.body);
+      return response;
     } on TimeoutException {
       throw const ApiTimeoutException();
     } on SocketException {
       throw const NetworkException();
     } on http.ClientException {
       throw const NetworkException();
-    } on FormatException {
-      throw const InvalidResponseException.notJson();
     }
   }
 }

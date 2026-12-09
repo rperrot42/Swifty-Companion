@@ -68,6 +68,20 @@ open -a Simulator    # ouvre le simulateur iOS sur le Mac
 
 Dans l'IDE, sauvegarder déclenche le hot reload.
 
+### Ce que le hot reload ne refait PAS
+
+Le hot reload met à jour le code, mais **ne réexécute pas** :
+- **`main()`** : les objets créés au démarrage (le service, le client, le `TokenManager`)
+  restent ceux de l'ancienne version ;
+- **`initState()`** des pages déjà affichées ;
+- les valeurs de départ des variables déjà créées.
+
+Après un changement dans `main()`, dans l'injection de dépendances ou dans un
+`initState()` : **hot restart** (`R`), ou Stop puis Run.
+
+Symptôme typique : on a modifié `main()`, on clique, et **rien ne se passe**, sans aucune
+erreur.
+
 ### Quand le hot reload est refusé
 
 Après un changement de **structure** (ajouter un constructeur `const`, transformer un

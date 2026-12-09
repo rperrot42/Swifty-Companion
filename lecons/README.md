@@ -21,3 +21,4 @@ Les exercices pratiques sont dans [`../EXERCICES.md`](../EXERCICES.md).
 | 13 | [Packages, async/await et HTTP en Dart](13-async-packages-http.md) | `pub add`, `Future`, `async`/`await`, `http`, JSON, `?` et `!`, organisation des fichiers |
 | 14 | [Les exceptions](14-exceptions.md) | `throw`, `try`/`catch`/`finally`, `on`, qui lance et qui attrape, exceptions personnalisées |
 | 15 | [L'architecture du service API](15-architecture-du-service.md) | `Api42Service` expliqué : réutilisation du token, nouvel essai sur 401, `_send`, `_checkStatus`, client injecté |
+| 16 | [Les DTO et json_serializable](16-dto-et-json-serializable.md) | pas de getters en Dart, génération du JSON, structure réelle du profil 42, cursus, skills, projets |

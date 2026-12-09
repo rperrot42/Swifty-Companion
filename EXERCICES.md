@@ -16,21 +16,27 @@ Les explications complètes de chaque notion sont dans le dossier [`lecons/`](le
 
 À partir de l'exercice 6, on travaille sur le vrai projet.
 
-## 📍 Où on en est (fin de session du 30/11)
+## 📍 Où on en est (fin de session du 01/12)
 
-Exercice 8 : étapes **A à E faites** (rangement, constantes, `ApiClient`, `TokenManager`,
-injection dans `main` → `MyApp` → `SearchPage`). Le projet compile.
+**Fait** : toute la couche réseau et les données.
+- `ApiClient`, `TokenManager`, `Api42Service`, injectés depuis `main()`.
+- Le service valide le login (liste blanche + `Uri.encodeComponent`), et traduit les erreurs :
+  `NotFoundException` → `UserNotFoundException`, `CheckedFromJsonException` → `InvalidResponseException`.
+- Les DTO dans `lib/models/` avec `json_serializable`, testés sur un vrai profil
+  (2 cursus, 69 projets, 4 échoués).
+- Leçon 16 : DTO et `json_serializable`.
 
 **Pour reprendre :**
-1. Le ménage : imports inutilisés de `token_manager.dart`, supprimer `lib/services/api_42.dart`,
-   `Future<void>` au lieu de `void ... async`, la marge de 60 s dans `ApiConfig`.
-2. Le test : 3 clics → une seule ligne `nouveau token` ; mode avion → `NetworkException`.
-3. Dans `ApiClient` : vérifier que le JSON décodé est bien un `Map<String, dynamic>` (`is`).
-4. **Étape F** : `Api42Service.fetchUser(login)`. Question à résoudre avant de coder :
-   comment mettre le login dans le chemin sans risque (`/`, `?`) ?
-5. **Étape G** : remplacer `tokenManager` par le service dans `main`, `MyApp`, `SearchPage`.
-
-Ensuite : l'écran (chargement, erreurs, navigation, vue profil).
+1. **Commiter** le travail du jour (avec les fichiers `.g.dart`).
+2. Les getters de logique dans les DTO : niveau entier et **pourcentage** d'un skill,
+   **cursus principal** (`kind == 'main'`, sinon le dernier), **projets à afficher**
+   (attention à *Exam Rank 03* : `in_progress` mais `validated? == true`).
+3. Les finitions du service : `getProfil` → `fetchUser`, champs privés,
+   `HttpHeaders.authorizationHeader`, `RegExp` en `static final`.
+4. **L'écran de recherche** : état de chargement, bouton désactivé, message pour chaque
+   exception (`switch` exhaustif), puis **navigation** vers la vue profil.
+5. **La vue profil** : photo, infos, skills (niveau + %), projets réussis/échoués.
+6. Bonus : nouvel essai unique sur 401.
 
 ---
 
@@ -440,3 +446,61 @@ Y déplacer la logique actuelle du token (le drapeau, la marge, le `finally`), e
 | login inexistant | `UserNotFoundException` |
 | mode avion | `NetworkException` |
 | une lettre changée dans le `.env` | `AuthenticationException` |
+
+---
+
+## Exercice 9 : la page profil (plan validé le 09/12)
+
+### Ce qu'on affiche
+
+| Bloc | Contenu | Source | Dépend du cursus ? |
+|---|---|---|---|
+| En-tête | photo, nom, login | `image.versions.medium`, `displayname ?? login`, `login` | non |
+| | cursus, grade, niveau + barre | `_selectedCursus.cursus.name`, `.grade`, `.level` | **oui** |
+| Infos (≥ 4) | email, location, wallet, points de correction, téléphone | `email`, `location ?? 'Unavailable'`, `wallet`, `correctionPoint`, `phone` | non |
+| Skills | nom, niveau, %, barre | `_selectedCursus.skills` + `wholeLevel` / `percentage` | **oui** |
+| Projets | ✅/❌, nom, note | `projectsFor(cursusId)` (filtré, réussis d'abord) | **oui** |
+
+### Décisions
+
+- `ProfilePage` est **stateful** : un seul état, `_selectedCursus`, initialisé à
+  `user.defaultCursus` dans `initState()`. L'en-tête (niveau) **et** les sections en dépendent,
+  donc l'état vit dans leur parent commun (« remonter l'état »).
+- `defaultCursus` : parmi les cursus `main`, le plus récent ; sinon le plus récent de tous ;
+  `null` si aucun cursus (le compilateur ne peut pas garantir une liste non vide, et on ne
+  sait pas si tous les comptes de l'API en ont un).
+- Le kind `main` n'est pas unique : dans le catalogue, une Discovery Piscine est aussi `main`.
+- Sélecteur `CursusSelector` (stateless) construit à partir de `user.cursusUsers` (jamais en dur),
+  caché s'il n'y a qu'un cursus ; il prévient la page par un callback `onChanged`,
+  c'est la page qui fait le `setState`.
+- `displayedProjects` → `projectsFor(int cursusId)` : filtre sur le cursus choisi.
+- Une seule page qui défile (`ListView`), juste une `AppBar`, pas de footer.
+- Tous les widgets enfants sont stateless (sauf `ProfileAvatar`) et reçoivent le strict nécessaire.
+
+### Les fichiers
+
+```
+lib/pages/profile_page.dart     Scaffold + AppBar + ListView, l'état _selectedCursus
+lib/widgets/cursus_selector.dart SegmentedButton + callback onChanged
+lib/widgets/profile_avatar.dart ✔ fait (FutureBuilder + cache dans le service)
+lib/widgets/profile_header.dart photo + nom + login + niveau
+lib/widgets/info_row.dart       icône + texte
+lib/widgets/section_title.dart  « Skills », « Projects »
+lib/widgets/skill_tile.dart     une ligne de skill
+lib/widgets/project_tile.dart   une ligne de projet
+```
+
+### Les cas vides (à tester sur un compte « bizarre »)
+
+pas de cursus (« No cursus », pas de sélecteur) · aucun skill · aucun projet · pas de photo · `displayname` absent · `phone == "hidden"`
+
+### L'ordre
+
+1. navigation : recherche → tap sur la carte → page (login en titre) → retour
+2. `InfoRow` + les infos
+3. `ProfileHeader` + niveau du cursus choisi
+4. sélecteur de cursus (`setState`)
+5. skills du cursus choisi
+6. projets du cursus choisi
+7. cas vides
+8. session style : thème, espacements, hiérarchie, éventuellement onglets
