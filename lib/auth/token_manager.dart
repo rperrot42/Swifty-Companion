@@ -29,7 +29,6 @@ class TokenManager {
       if (data case {'access_token': String token, 'expires_in': int seconds}) {
         _accessToken = token;
         _expireAt = DateTime.now().add(Duration(seconds: seconds));
-        print("nouveau token");
         return token;
       } else {
         throw const InvalidResponseException.invalidFields([
@@ -61,6 +60,6 @@ class TokenManager {
   bool _tokenIsOld() {
     DateTime? expireIn = _expireAt;
     return expireIn == null ||
-        DateTime.now().isAfter(expireIn.subtract(Duration(seconds: 60)));
+        DateTime.now().isAfter(expireIn.subtract(const Duration(seconds: 60)));
   }
 }

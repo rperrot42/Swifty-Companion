@@ -62,46 +62,49 @@ class _SearchPageState extends State<SearchPage> {
     });
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Swifty Companion")),
+      appBar: AppBar(title: const Text("Swifty Companion")),
       body: Padding(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextField(
                 controller: _controller,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Login',
                   border: OutlineInputBorder(),
                 ),
               ),
               ElevatedButton(
                 onPressed: _isLoading ? null : _search,
-                child: Text("Rechercher"),
+                child: const Text("Rechercher"),
               ),
               if (_isLoading)
-                Text("chargement ...")
+                const Text("chargement ...")
               else if (_user case final user?)
-                Card(child:
-                  ListTile(
-                    leading:  ProfileAvatar(api42service: widget.api42service, url: user.image?.versions?.medium,),
+                Card(
+                  child: ListTile(
+                    leading: ProfileAvatar(
+                      api42service: widget.api42service,
+                      url: user.image?.versions?.medium,
+                    ),
                     title: Text(user.login),
                     subtitle: Text(user.displayname ?? ''),
-                    trailing: (Icon(Icons.chevron_right)),
+                    trailing: (const Icon(Icons.chevron_right)),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => ProfilePage(api42service: widget.api42service, user: user,
+                        builder: (context) => ProfilePage(
+                          api42service: widget.api42service,
+                          user: user,
                         ),
                       ),
-                    )
+                    ),
                   ),
                 )
               else if (_errorMessage case final errorMessage?)

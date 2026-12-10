@@ -45,10 +45,7 @@ class Api42Service {
   /// Renvoie `null` si l'image n'a pas pu être chargée, au lieu de lancer
   /// une exception : ce n'est qu'une photo, la page reste utilisable sans.
   Future<Uint8List?> fetchImage(String url) async {
-    final bytes = await _imageCache.putIfAbsent(
-      url,
-      () => _downloadImage(url),
-    );
+    final bytes = await _imageCache.putIfAbsent(url, () => _downloadImage(url));
     // Un échec (réseau coupé...) n'est pas gardé : on retentera la prochaine fois.
     if (bytes == null) {
       _imageCache.remove(url);

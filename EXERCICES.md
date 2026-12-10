@@ -504,3 +504,19 @@ pas de cursus (« No cursus », pas de sélecteur) · aucun skill · aucun proje
 6. projets du cursus choisi
 7. cas vides
 8. session style : thème, espacements, hiérarchie, éventuellement onglets
+
+### 📍 Où on en est (fin de session du 09/12, minuit)
+
+Fait : navigation recherche → profil → retour ; `ProfileHeader` (photo avec token et cache,
+nom, login, email, téléphone sauf `"hidden"`, niveau + barre) ; extension de niveau sur `double` ;
+radar des skills avec `fl_chart` (forme invisible 20/0 pour fixer l'échelle).
+
+Reste, dans l'ordre :
+1. **Projets** : `ProjectTile` (✅/❌, nom, note), ratés compris, à partir de `displayedProjects`.
+2. Infos manquantes : location (`?? 'Unavailable'`), wallet, points de correction.
+3. Liste des skills avec niveau **et pourcentage** (le radar seul ne suffit pas pour le sujet).
+4. Radar : pas de radar si moins de 3 skills ; `isMinValueAtCenter: true` ; commentaire sur l'astuce.
+5. Cas vides : pas de cursus, pas de skills, pas de projets.
+6. `Stack` de la barre : ordre (barre d'abord), `minHeight`, `alignment: Alignment.center`.
+7. Permission `INTERNET` dans `android/app/src/main/AndroidManifest.xml` ; retirer `print("nouveau token")`.
+8. Si le temps : sélecteur de cursus, passe de style (textTheme, espacements, taille de l'avatar).

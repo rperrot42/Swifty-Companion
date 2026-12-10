@@ -18,7 +18,7 @@ class ProfileAvatar extends StatefulWidget {
 }
 
 class _ProfilAvatarState extends State<ProfileAvatar> {
-  late final Future<Uint8List?> ?_imageFuture;
+  late final Future<Uint8List?>? _imageFuture;
 
   @override
   void dispose() {
@@ -29,7 +29,7 @@ class _ProfilAvatarState extends State<ProfileAvatar> {
   void initState() {
     super.initState();
 
-    if (widget.url  case final url?)
+    if (widget.url case final url?)
       _imageFuture = widget._api42service.fetchImage(url);
     else
       _imageFuture = null;
