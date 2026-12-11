@@ -20,32 +20,57 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        ProfileAvatar(
-          api42service: _api42Service,
-          url: _userDto.image?.versions?.medium,
-        ),
-        Text(_userDto.displayname ?? _userDto.login),
-        Text(_userDto.login),
-        Text("correction Point : ${_userDto.correctionPoint} "),
-        Text("correction Wallet : ${_userDto.wallet} "),
-        if (_userDto.email case final email?) Text(email),
-        if (_userDto.phone case final phone? when phone != "hidden")
-          Text(phone),
+    return Card(
+      child: Padding(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          spacing: 16,
+          children: [
+            Column(
+              children: [
+                Text(_userDto.login),
+                Text(_userDto.displayname ?? _userDto.login),
+              ],
+            ),
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: ProfileAvatar(
+                    api42service: _api42Service,
+                    url: _userDto.image?.versions?.medium,
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text("correction Point : ${_userDto.correctionPoint} "),
+                      Text("correction Wallet : ${_userDto.wallet} "),
+                      if (_userDto.email case final email?) Text(email),
+                      if (_userDto.phone case final phone?
+                          when phone != "hidden")
+                        Text(phone),
+                    ],
+                  ),
+                ),
+              ],
+            ),
 
-        if (_cursusUserDto?.level case final level?)
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              LinearProgressIndicator(
-                value: level.percentage / 100,
-                minHeight: 20,
+            if (_cursusUserDto?.level case final level?)
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  LinearProgressIndicator(
+                    value: level.percentage / 100,
+                    minHeight: 20,
+                  ),
+                  Text("Level ${level.wholeLevel} - ${level.percentage} %"),
+                ],
               ),
-              Text("Level ${level.wholeLevel} - ${level.percentage} %"),
-            ],
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
 }

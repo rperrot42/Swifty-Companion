@@ -16,6 +16,7 @@ class SkillTile extends StatelessWidget {
       height: 300,
       child: RadarChart(
         RadarChartData(
+          isMinValueAtCenter: true,
           // ① les formes
           dataSets: [
             // forme visible : les niveaux de l'étudiant (une valeur par axe)
