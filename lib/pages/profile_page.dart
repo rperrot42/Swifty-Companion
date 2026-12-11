@@ -6,7 +6,7 @@ import '../models/cursus_user_dto.dart';
 import '../models/user_dto.dart';
 import '../widget/profile_header.dart';
 import '../widget/project_list.dart';
-import '../widget/skills_section.dart';
+import '../widget/skill_tile.dart';
 
 class ProfilePage extends StatefulWidget {
   final Api42Service _api42service;
@@ -56,14 +56,6 @@ class _ProfilPageState extends State<ProfilePage> {
             userDto: widget._user,
             cursusUserDto: _currentCursus,
           ),
-          // Ex. un compte de staff sans cursus : on le dit au lieu d'une page vide.
-          if (_currentCursus == null)
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text("No cursus"),
-            ),
-          // Un menu avec un seul choix ne sert à rien.
-          if (widget._user.cursusUsers.length > 1)
             DropdownButton(
               value: _currentCursus,
               items: widget._user.cursusUsers
@@ -77,7 +69,7 @@ class _ProfilPageState extends State<ProfilePage> {
               onChanged: changeCursus,
             ),
           if (_currentCursus?.skills case final skills?)
-            SkillsSection(skills: skills),
+            SkillTile(listSkillDto: skills),
           if (_currentCursus?.cursus.id case final cursusId?)
             Column(
               children: [
