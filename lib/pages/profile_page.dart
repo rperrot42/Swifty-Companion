@@ -48,14 +48,11 @@ class _ProfilPageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(widget._user.login)),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        children: [
-          ProfileHeader(
-            api42Service: widget._api42service,
-            userDto: widget._user,
-            cursusUserDto: _currentCursus,
-          ),
+        child: Column(
+          spacing: 16,
+          children: [
             DropdownButton(
               value: _currentCursus,
               items: widget._user.cursusUsers
@@ -68,20 +65,42 @@ class _ProfilPageState extends State<ProfilePage> {
                   .toList(),
               onChanged: changeCursus,
             ),
-          if (_currentCursus?.skills case final skills?)
-            SkillTile(listSkillDto: skills),
-          if (_currentCursus?.cursus.id case final cursusId?)
-            Column(
-              children: [
-                Switch(value: _projectIsFinished, onChanged: change_switch),
-                ProjetList(
-                  cursusId: cursusId,
-                  projetUserList: widget._user.projectsUsers,
-                  projectIsFinished: _projectIsFinished,
-                ),
-              ],
+            ProfileHeader(
+              api42Service: widget._api42service,
+              userDto: widget._user,
+              cursusUserDto: _currentCursus,
             ),
-        ],
+            if (_currentCursus?.skills case final skills?)
+              Card(child: Padding(padding: EdgeInsets.all(24), child:  SkillTile(listSkillDto: skills))),
+            if (_currentCursus?.cursus.id case final cursusId?)
+              Column(
+                children: [
+                  Row(
+                    // Le libellé à gauche, le switch à droite.
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      // Dit quelle liste est affichée, selon le switch.
+                      Text(
+                        _projectIsFinished
+                            ? "Finished projects"
+                            : "Projects in progress",
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      Switch(
+                        value: _projectIsFinished,
+                        onChanged: change_switch,
+                      ),
+                    ],
+                  ),
+                  ProjetList(
+                    cursusId: cursusId,
+                    projetUserList: widget._user.projectsUsers,
+                    projectIsFinished: _projectIsFinished,
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

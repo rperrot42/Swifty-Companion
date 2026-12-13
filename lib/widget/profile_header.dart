@@ -20,6 +20,8 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
         padding: EdgeInsets.all(16),
@@ -28,11 +30,20 @@ class ProfileHeader extends StatelessWidget {
           children: [
             Column(
               children: [
-                Text(_userDto.login),
-                Text(_userDto.displayname ?? _userDto.login),
+                Text(
+                  _userDto.displayname ?? _userDto.login,
+                  style: textTheme.headlineSmall,
+                ),
+                Text(
+                  _userDto.login,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
             Row(
+              spacing: 16,
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -45,12 +56,72 @@ class ProfileHeader extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text("correction Point : ${_userDto.correctionPoint} "),
-                      Text("correction Wallet : ${_userDto.wallet} "),
-                      if (_userDto.email case final email?) Text(email),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "Correction points",
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          Text(
+                            "${_userDto.correctionPoint}",
+                            style: textTheme.titleMedium,
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "Wallet",
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          Text(
+                            "${_userDto.wallet}",
+                            style: textTheme.titleMedium,
+                          ),
+                        ],
+                      ),
+                      if (_userDto.email case final email?)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "Email",
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            // Flexible : un email trop long est coupé (…)
+                            // au lieu de déborder de l'écran.
+                            Flexible(
+                              child: Text(
+                                email,
+                                style: textTheme.titleMedium,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                              ),
+                            ),
+                          ],
+                        ),
                       if (_userDto.phone case final phone?
                           when phone != "hidden")
-                        Text(phone),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "Phone",
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            Text(phone, style: textTheme.titleMedium),
+                          ],
+                        ),
                     ],
                   ),
                 ),
