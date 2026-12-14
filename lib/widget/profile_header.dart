@@ -59,10 +59,13 @@ class ProfileHeader extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            "Correction points",
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                          // Flexible: on a narrow screen the label wraps instead of overflowing.
+                          Flexible(
+                            child: Text(
+                              "Correction points",
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                           Text(
@@ -74,10 +77,13 @@ class ProfileHeader extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            "Wallet",
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
+                          // Flexible: on a narrow screen the label wraps instead of overflowing.
+                          Flexible(
+                            child: Text(
+                              "Wallet",
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                           Text(
@@ -90,10 +96,13 @@ class ProfileHeader extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              "Email",
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
+                            // Flexible: on a narrow screen the label wraps instead of overflowing.
+                            Flexible(
+                              child: Text(
+                                "Email",
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
                             // Flexible : un email trop long est coupé (…)
@@ -113,10 +122,13 @@ class ProfileHeader extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              "Phone",
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
+                            // Flexible: on a narrow screen the label wraps instead of overflowing.
+                            Flexible(
+                              child: Text(
+                                "Phone",
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
                             Text(phone, style: textTheme.titleMedium),

@@ -82,10 +82,10 @@ class _SearchPageState extends State<SearchPage> {
               ),
               ElevatedButton(
                 onPressed: _isLoading ? null : _search,
-                child: const Text("Rechercher"),
+                child: const Text("Search"),
               ),
               if (_isLoading)
-                const Text("chargement ...")
+                const Text("loading ...")
               else if (_user case final user?)
                 Card(
                   child: ListTile(

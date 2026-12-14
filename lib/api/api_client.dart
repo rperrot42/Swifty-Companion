@@ -9,7 +9,14 @@ import 'package:swifty_companion/api/api_config.dart';
 
 import 'dart:convert';
 
-class ApiClient() {
+class ApiClient {
+  /// The HTTP client that actually sends the requests. In production it is
+  /// the real one (`http.Client()`); tests pass a fake one (`MockClient`)
+  /// to simulate responses and failures without any network.
+  final http.Client _http;
+
+  ApiClient({http.Client? httpClient}) : _http = httpClient ?? http.Client();
+
   Future<Map<String, dynamic>> request(
     HttpMethod method,
     String path, {
@@ -23,10 +30,10 @@ class ApiClient() {
         path: path,
       );
       final request = switch (method) {
-        HttpMethod.get => http.get(uri, headers: headers),
-        HttpMethod.post => http.post(uri, headers: headers, body: body),
-        HttpMethod.put => http.put(uri, headers: headers, body: body),
-        HttpMethod.delete => http.delete(uri, headers: headers, body: body),
+        HttpMethod.get => _http.get(uri, headers: headers),
+        HttpMethod.post => _http.post(uri, headers: headers, body: body),
+        HttpMethod.put => _http.put(uri, headers: headers, body: body),
+        HttpMethod.delete => _http.delete(uri, headers: headers, body: body),
       };
 
       final response = await _send(request, path);
@@ -39,7 +46,7 @@ class ApiClient() {
   /// Télécharge un fichier brut (une image...) depuis une URL complète,
   /// et renvoie ses octets tels quels (pas de décodage JSON).
   Future<Uint8List> download(Uri url, {Map<String, String>? headers}) async {
-    final response = await _send(http.get(url, headers: headers), url.path);
+    final response = await _send(_http.get(url, headers: headers), url.path);
     return response.bodyBytes;
   }
 

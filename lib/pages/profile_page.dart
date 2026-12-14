@@ -71,7 +71,12 @@ class _ProfilPageState extends State<ProfilePage> {
               cursusUserDto: _currentCursus,
             ),
             if (_currentCursus?.skills case final skills?)
-              Card(child: Padding(padding: EdgeInsets.all(24), child:  SkillTile(listSkillDto: skills))),
+              Card(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: SkillTile(listSkillDto: skills),
+                ),
+              ),
             if (_currentCursus?.cursus.id case final cursusId?)
               Column(
                 children: [
@@ -80,11 +85,15 @@ class _ProfilPageState extends State<ProfilePage> {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       // Dit quelle liste est affichée, selon le switch.
-                      Text(
-                        _projectIsFinished
-                            ? "Finished projects"
-                            : "Projects in progress",
-                        style: Theme.of(context).textTheme.titleMedium,
+                      // Flexible: on a narrow screen the text wraps
+                      // instead of pushing the switch out of the screen.
+                      Flexible(
+                        child: Text(
+                          _projectIsFinished
+                              ? "Finished projects"
+                              : "Projects in progress",
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                       ),
                       Switch(
                         value: _projectIsFinished,
